@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Gallery - Image & Video App</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:linear-gradient(135deg,#f6d365,#fda085);min-height:100vh;display:flex;}
+.sidebar{width:200px;background:#1a535c;color:#fff;padding:20px 0;position:fixed;top:0;bottom:0;left:0;box-shadow:2px 0 6px rgba(0,0,0,.3);display:flex;flex-direction:column;}
+.sidebar h2{text-align:center;color:#ffe66d;margin:0 0 12px;}
+.sidebar a{padding:12px 20px;color:#fff;text-decoration:none;font-weight:700;}
+.sidebar a:hover{background:#4ecdc4;}
+.sidebar a.active{background:#ff6b6b;}
+.main-content{margin-left:200px;padding:20px;flex:1;}
+h3{text-align:center;color:#1a535c;margin:6px 0 10px;}
+.upload-box,.search-box,.filter-box{text-align:center;margin:14px auto;}
+input[type=file],input[type=text],input[type=date],input[type=time]{padding:10px;border-radius:8px;border:1px solid #ccc;font-size:14px;}
+input[type=file]{background:#4ecdc4;color:#fff;border:none;cursor:pointer;}
+input[type=file]:hover{background:#1a535c;}
+#searchInput{width:60%;max-width:420px;}
+.filter-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+button.filter-btn{padding:8px 14px;background:#4ecdc4;border:none;color:#fff;border-radius:6px;cursor:pointer;}
+button.filter-btn:hover{background:#1a535c;}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;padding:20px;}
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,0.15);padding:12px;overflow:hidden;transition:transform .25s;}
+.card:hover{transform:translateY(-5px);}
+img,video{width:100%;height:160px;object-fit:cover;border-radius:12px;cursor:pointer;background:#000;}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.tag,.date-tag{padding:4px 10px;border-radius:16px;font-size:12px;}
+.tag{background:#ff6b6b;color:#fff;cursor:pointer;}
+.date-tag{background:#1a535c;color:#fff;}
+.tag-input{margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid #ccc;font-size:14px;}
+.control-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+.btn{padding:6px 10px;background:#ff6b6b;color:#fff;border:none;border-radius:6px;cursor:pointer;}
+.btn:hover{opacity:.9;}
+.delete-btn{background:#ff4757;}
+/* Lightbox */
+.lightbox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);justify-content:center;align-items:center;flex-direction:column;}
+.lightbox-content{position:relative;max-width:80%;max-height:80%;text-align:center;}
+.lightbox-content img,.lightbox-content video{max-width:100%;max-height:80vh;border-radius:8px;background:#000;}
+.close-btn,.nav-btn{position:absolute;background:#ff4757;color:#fff;border:none;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.close-btn{top:-50px;right:-10px;}
+.nav-btn{top:50%;transform:translateY(-50%);}
+#prevBtn{left:-60px;}#nextBtn{right:-60px;}
+.download-btn{margin-top:10px;background:#4ecdc4;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;}
+.download-btn:hover{background:#1a535c;}
+/* Editor */
+.editor-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1100;justify-content:center;align-items:center;}
+.editor-panel{background:#fff;padding:14px;border-radius:10px;width:90%;max-width:1000px;max-height:90%;overflow:auto;display:flex;gap:12px;flex-wrap:wrap;}
+.editor-left{flex:1 1 600px;display:flex;flex-direction:column;align-items:center;}
+.editor-right{width:320px;display:flex;flex-direction:column;gap:10px;}
+#editorCanvas{background:#ddd;border-radius:6px;max-width:100%;height:auto;}
+label{font-size:13px;color:#333;}
+.small{font-size:12px;color:#666;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <h2>📸 Gallery</h2>
+  <a href="home.html">Home</a>
+  <a href="gallery.html" class="active">My Gallery</a>
+  <a href="about.html">About</a>
+</div>
+
+<div class="main-content">
+  <div class="upload-box">
+    <h3>📂 Upload Images or Videos</h3>
+    <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+  </div>
+
+  <div class="search-box">
+    <h3>🔍 Search and Filter Gallery</h3>
+    <input type="text" id="searchInput" placeholder="Search by filename or tag...">
+  </div>
+
+  <div class="filter-box">
+    <h3>📅 Filter by Uploaded Date & Time</h3>
+    <div class="filter-controls">
+      <input type="date" id="startDate"><input type="time" id="startTime">
+      <input type="date" id="endDate"><input type="time" id="endTime">
+      <button class="filter-btn" id="applyFilter">Apply</button>
+      <button class="filter-btn" id="clearFilter">Clear</button>
+    </div>
+  </div>
+
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="nav-btn" id="prevBtn">&#9664;</button>
+  <div class="lightbox-content" id="lightboxContent">
+    <button class="close-btn" id="closeBtn">&times;</button>
+  </div>
+  <button class="nav-btn" id="nextBtn">&#9654;</button>
+  <button class="download-btn" id="downloadBtn">Download</button>
+</div>
+
+<!-- Image Editor -->
+<div class="editor-modal" id="editorModal">
+  <div class="editor-panel">
+    <div class="editor-left">
+      <canvas id="editorCanvas"></canvas>
+    </div>
+    <div class="editor-right">
+      <h3 class="small">Image Editor</h3>
+      <div class="control-row">
+        <button class="btn" id="rotateLeft">⟲ Rotate Left</button>
+        <button class="btn" id="rotateRight">⟳ Rotate Right</button>
+      </div>
+      <div class="control-row">
+        <button class="btn" id="flipH">↔ Flip H</button>
+        <button class="btn" id="flipV">↕ Flip V</button>
+      </div>
+      <div>
+        <label>Brightness</label>
+        <input id="brightness" type="range" min="0.2" max="2" step="0.01" value="1">
+      </div>
+      <div>
+        <label>Contrast</label>
+        <input id="contrast" type="range" min="0.2" max="2" step="0.01" value="1">
+      </div>
+      <div>
+        <label>Resize width (px)</label>
+        <input id="resizeWidth" type="number" min="50" placeholder="auto">
+      </div>
+      <div class="control-row">
+        <button class="btn" id="resetEdit">Reset</button>
+        <button class="btn" id="saveEdited">Save as New Copy</button>
+        <button class="btn delete-btn" id="closeEditor">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const gallery=document.getElementById("gallery");
+let savedMedia=[];function loadGallery(){savedMedia=JSON.parse(localStorage.getItem("mediaFiles"))||[];displayFiltered(savedMedia);}
+function displayFiltered(list){gallery.innerHTML="";list.forEach((file,idx)=>{const card=document.createElement("div");card.className="card";
+let m;if(file.type.startsWith("image")){m=document.createElement("img");m.src=file.data;m.alt=file.name||"";}
+else{m=document.createElement("video");m.src=file.data;m.controls=true;}
+m.addEventListener("click",()=>openLightbox(idx));const tags=document.createElement("div");tags.className="tags";
+const dt=document.createElement("span");dt.className="date-tag";dt.textContent=`Uploaded: ${file.uploadDate||""}`;tags.appendChild(dt);
+if(file.tags)file.tags.forEach(t=>{const tg=document.createElement("span");tg.className="tag";tg.textContent=t;tg.addEventListener("click",()=>{file.tags=file.tags.filter(x=>x!==t);save();loadGallery();});tags.appendChild(tg);});
+const input=document.createElement("input");input.className="tag-input";input.placeholder="Add a tag & press Enter";input.addEventListener("keydown",e=>{if(e.key==="Enter"&&input.value.trim()){file.tags=file.tags||[];file.tags.push(input.value.trim());save();loadGallery();}});
+const ctr=document.createElement("div");ctr.className="control-row";
+if(file.type.startsWith("image")){const eb=document.createElement("button");eb.className="btn";eb.textContent="Edit";eb.onclick=()=>openEditor(idx);ctr.appendChild(eb);}
+const db=document.createElement("button");db.className="btn";db.textContent="Download";db.onclick=()=>downloadFile(file);ctr.appendChild(db);
+const del=document.createElement("button");del.className="btn delete-btn";del.textContent="Delete";del.onclick=()=>{if(confirm("Delete this file?")){savedMedia=savedMedia.filter(x=>x.id!==file.id);save();loadGallery();}};ctr.appendChild(del);
+card.append(m,tags,input,ctr);gallery.appendChild(card);});}
+function save(){localStorage.setItem("mediaFiles",JSON.stringify(savedMedia));}
+document.getElementById("fileInput").addEventListener("change",e=>{const files=[...e.target.files];files.forEach(f=>{const r=new FileReader();r.onload=ev=>{const n=new Date();savedMedia.push({id:Date.now()+"_"+Math.random().toString(36).slice(2,8),data:ev.target.result,type:f.type,name:f.name,uploadDate:n.toLocaleString(),timestamp:n.getTime(),tags:[]});save();loadGallery();};r.readAsDataURL(f);});e.target.value="";});
+function downloadFile(f){const a=document.createElement("a");a.href=f.data;a.download=f.name||"file";a.click();}
+
+/* Lightbox */
+const lb=document.getElementById("lightbox"),lc=document.getElementById("lightboxContent"),pb=document.getElementById("prevBtn"),nb=document.getElementById("nextBtn"),dl=document.getElementById("downloadBtn");
+let ci=0;function openLightbox(i){ci=i;showLB();lb.style.display="flex";}
+function showLB(){const f=savedMedia[ci];lc.innerHTML='<button class="close-btn" id="closeBtn">&times;</button>';let me;if(f.type.startsWith("image")){me=document.createElement("img");me.src=f.data;}else{me=document.createElement("video");me.src=f.data;me.controls=true;me.autoplay=true;}lc.appendChild(me);
+document.getElementById("closeBtn").onclick=()=>lb.style.display="none";
+dl.onclick=()=>downloadFile(f);}
+pb.onclick=()=>{ci=(ci-1+savedMedia.length)%savedMedia.length;showLB();};
+nb.onclick=()=>{ci=(ci+1)%savedMedia.length;showLB();};
+lb.addEventListener("click",e=>{if(e.target===lb)lb.style.display="none";});
+
+/* Search & Filter */
+document.getElementById("searchInput").oninput=e=>{const q=e.target.value.toLowerCase();displayFiltered(savedMedia.filter(f=>(f.name&&f.name.toLowerCase().includes(q))||(f.tags&&f.tags.some(t=>t.toLowerCase().includes(q)))));}
+const sd=document.getElementById("startDate"),st=document.getElementById("startTime"),ed=document.getElementById("endDate"),et=document.getElementById("endTime");
+document.getElementById("applyFilter").onclick=()=>{let s=0,e=Infinity;if(sd.value){const d=new Date(sd.value);if(st.value){const[h,m]=st.value.split(":");d.setHours(h,m,0);}else d.setHours(0,0,0);s=d.getTime();}if(ed.value){const d=new Date(ed.value);if(et.value){const[h,m]=et.value.split(":");d.setHours(h,m,59);}else d.setHours(23,59,59);e=d.getTime();}displayFiltered(savedMedia.filter(f=>f.timestamp>=s&&f.timestamp<=e));};
+document.getElementById("clearFilter").onclick=()=>{sd.value=st.value=ed.value=et.value="";displayFiltered(savedMedia);};
+
+/* Image Editor (no crop) */
+const editor=document.getElementById("editorModal"),canvas=document.getElementById("editorCanvas"),ctx=canvas.getContext("2d");
+let editImg=null,editState={},editIndex=null;
+function openEditor(i){const f=savedMedia[i];if(!f.type.startsWith("image"))return;editImg=new Image();editIndex=i;editImg.onload=()=>{editState={rotation:0,flipH:false,flipV:false,brightness:1,contrast:1,resizeW:null};drawPreview();editor.style.display="flex";};editImg.src=f.data;}
+function drawPreview(){if(!editImg)return;const maxW=1000;let w=editImg.naturalWidth,h=editImg.naturalHeight;if(editState.resizeW){const r=editState.resizeW/w;w=editState.resizeW;h=Math.round(h*r);}const scale=Math.min(1,maxW/w);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=`brightness(${editState.brightness}) contrast(${editState.contrast})`;
+ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(editState.rotation*Math.PI/180);ctx.scale(editState.flipH?-1:1,editState.flipV?-1:1);
+ctx.drawImage(editImg,-canvas.width/2,-canvas.height/2,canvas.width,canvas.height);ctx.restore();}
+document.getElementById("rotateLeft").onclick=()=>{editState.rotation=(editState.rotation-90)%360;drawPreview();};
+document.getElementById("rotateRight").onclick=()=>{editState.rotation=(editState.rotation+90)%360;drawPreview();};
+document.getElementById("flipH").onclick=()=>{editState.flipH=!editState.flipH;drawPreview();};
+document.getElementById("flipV").onclick=()=>{editState.flipV=!editState.flipV;drawPreview();};
+document.getElementById("brightness").oninput=e=>{editState.brightness=e.target.value;drawPreview();};
+document.getElementById("contrast").oninput=e=>{editState.contrast=e.target.value;drawPreview();};
+document.getElementById("resizeWidth").onchange=e=>{editState.resizeW=e.target.value?Number(e.target.value):null;drawPreview();};
+document.getElementById("resetEdit").onclick=()=>{editState={rotation:0,flipH:false,flipV:false,brightness:1,contrast:1,resizeW:null};document.getElementById("brightness").value=1;document.getElementById("contrast").value=1;document.getElementById("resizeWidth").value="";drawPreview();};
+document.getElementById("closeEditor").onclick=()=>editor.style.display="none";
+document.getElementById("saveEdited").onclick=()=>{if(!editImg)return;const c=document.createElement("canvas"),ct=c.getContext("2d");
+const rot=((editState.rotation%360)+360)%360;let w=editImg.naturalWidth,h=editImg.naturalHeight;if(editState.resizeW){const r=editState.resizeW/w;w=editState.resizeW;h=Math.round(h*r);}if(rot===90||rot===270){c.width=h;c.height=w;}else{c.width=w;c.height=h;}ct.filter=`brightness(${editState.brightness}) contrast(${editState.contrast})`;
+ct.translate(c.width/2,c.height/2);ct.rotate(rot*Math.PI/180);ct.scale(editState.flipH?-1:1,editState.flipV?-1:1);
+ct.drawImage(editImg,-w/2,-h/2,w,h);
+const url=c.toDataURL("image/jpeg",0.92);const now=new Date();const orig=savedMedia[editIndex]?.name||"image";
+savedMedia.push({id:Date.now()+"_"+Math.random().toString(36).slice(2,8),data:url,type:"image/jpeg",name:"edited_"+orig,uploadDate:now.toLocaleString(),timestamp:now.getTime(),tags:[]});save();loadGallery();editor.style.display="none";};
+window.onload=loadGallery;
+</script>
+</body>
+</html>

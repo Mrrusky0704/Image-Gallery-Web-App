@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Image Gallery App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+      min-height: 100vh;
+      display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 200px;
+      background: #1a535c;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.3);
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffe66d;
+    }
+    .sidebar a {
+      padding: 12px 20px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .sidebar a:hover {
+      background: #4ecdc4;
+    }
+    .sidebar a.active {
+      background: #ff6b6b;
+      color: #fff;
+    }
+    /* Main content */
+    .main-content {
+      margin-left: 200px;
+      padding: 40px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    p {
+      font-size: 1.2em;
+      max-width: 600px;
+      color: #fdfdfd;
+      margin-bottom: 30px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: #ff6b6b;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn:hover {
+      background: #ff4757;
+      transform: translateY(-2px);
+    }
+    footer {
+      background: linear-gradient(135deg, #66a6ff 0%, #89f7fe 100%);
+      color: white;
+      text-align: center;
+      padding: 12px;
+      margin-top: auto;
+      border-radius: 8px 0 0 0;
+      position: fixed;
+      bottom: 0;
+      left: 200px;
+      right: 0;
+    }
+    .download-link {
+      color: #ff4757;
+      font-weight: bold;
+      text-decoration: none;
+      margin-left: 6px;
+    }
+    .download-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>📸 Gallery</h2>
+    <a href="home.html" class="active">Home</a>
+    <a href="gallery.html">My Gallery</a>
+    <a href="about.html">About</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1>Welcome to Your Image Gallery</h1>
+    <p>Upload, organize, and manage your favorite photos in one place. Add tags, search easily, and keep your memories beautifully arranged.</p>
+    <a href="gallery.html" class="btn">Go to My Gallery</a>
+  </div>
+
+  <footer>
+    <p>
+      You can download the application by clicking the link below: 
+      <a href="download.html" class="download-link">Download</a>
+    </p>
+  </footer>
+</body>
+</html>

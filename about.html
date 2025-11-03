@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Image Gallery App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+      min-height: 100vh;
+      display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 200px;
+      background: #1a535c;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.3);
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffe66d;
+    }
+    .sidebar a {
+      padding: 12px 20px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .sidebar a:hover {
+      background: #4ecdc4;
+    }
+    .sidebar a.active {
+      background: #ff6b6b;
+      color: #fff;
+    }
+    /* Main content */
+    .main-content {
+      margin-left: 200px;
+      padding: 30px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      color: #1a535c;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    section {
+      background: #fff;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: transform 0.3s;
+    }
+    section:hover {
+      transform: translateY(-5px);
+    }
+    h2 {
+      color: #ff6b6b;
+      margin-top: 0;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    footer {
+      margin-top: auto;
+      background: #1a535c;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>📸 Gallery</h2>
+    <a href="home.html">Home</a>
+    <a href="gallery.html">My Gallery</a>
+    <a href="about.html" class="active">About</a>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <h1>ℹ️ About This Project</h1>
+
+    <section>
+      <h2>🎯 Purpose</h2>
+      <p>
+        This Image Gallery Web App was developed as part of my coursework project.  
+        The app allows users to upload images, preview them instantly, add tags, and filter them through a search function.
+      </p>
+    </section>
+
+    <section>
+      <h2>📘 Learning Objectives</h2>
+      <ul>
+        <li>Practice building a complete web app with HTML, CSS, and JavaScript.</li>
+        <li>implement file uploads, image previews, and tag management, skills directly applicable to real-world platforms</li>
+        <li>Implement dynamic tag management and search filtering.</li>
+        <li>Creation of an interactive and user-friendly UI.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>🛠️ Programming Languages Used</h2>
+      <ul>
+        <li>HTML5 for structure</li>
+        <li>CSS3 for design and layout</li>
+        <li>JavaScript (Vanilla JS) for interactivity</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>👨‍🎓 Student Developer</h2>
+      <p>Made by <strong>Dylan Rusike and Ayii Chillou</strong>.</p>
+    </section>
+
+    <footer>
+      <p>© 2025 Image Gallery Project – Dylan and Ayii</p>
+    </footer>
+  </div>
+</body>
+</html>
